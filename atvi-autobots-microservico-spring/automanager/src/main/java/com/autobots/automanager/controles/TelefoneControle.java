@@ -2,8 +2,8 @@ package com.autobots.automanager.controles;
 
 import java.util.List;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,9 +27,13 @@ public class TelefoneControle {
 	private TelefoneSelecionador selecionador;
 
 	@GetMapping("/{id}")
-	public Telefone obterTelefone(@PathVariable long id) {
+	public ResponseEntity<Telefone> obterTelefone(@PathVariable long id) {
 		List<Telefone> telefones = repositorio.findAll();
-		return selecionador.selecionar(telefones, id);
+		Telefone telefone = selecionador.selecionar(telefones, id);
+		if (telefone == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(telefone);
 	}
 
 	@GetMapping("/todos")
@@ -45,16 +49,22 @@ public class TelefoneControle {
 
 	@PutMapping("/atualizar")
 	public void atualizarTelefone(@RequestBody Telefone atualizacao) {
-		Telefone telefone = repositorio.getById(atualizacao.getId());
-		TelefoneAtualizador atualizador = new TelefoneAtualizador();
-		atualizador.atualizar(telefone, atualizacao);
-		repositorio.save(telefone);
+		if (atualizacao.getId() == null) {
+			return;
+		}
+		repositorio.findById(atualizacao.getId()).ifPresent(telefone -> {
+			TelefoneAtualizador atualizador = new TelefoneAtualizador();
+			atualizador.atualizar(telefone, atualizacao);
+			repositorio.save(telefone);
+		});
 	}
 
 	@DeleteMapping("/excluir")
 	public void excluirTelefone(@RequestBody Telefone exclusao) {
-		Telefone telefone = repositorio.getById(exclusao.getId());
-		repositorio.delete(telefone);
+		if (exclusao.getId() == null) {
+			return;
+		}
+		repositorio.findById(exclusao.getId()).ifPresent(repositorio::delete);
 	}
 }
 

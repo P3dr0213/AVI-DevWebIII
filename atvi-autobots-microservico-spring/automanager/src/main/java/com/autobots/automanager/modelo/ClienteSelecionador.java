@@ -13,6 +13,7 @@ public class ClienteSelecionador {
 		for (Cliente cliente : clientes) {
 			if (cliente.getId() == id) {
 				selecionado = cliente;
+				break;
 			}
 		}
 		return selecionado;

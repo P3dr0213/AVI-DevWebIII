@@ -2,8 +2,8 @@ package com.autobots.automanager.controles;
 
 import java.util.List;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,9 +27,13 @@ public class DocumentoControle {
 	private DocumentoSelecionador selecionador;
 
 	@GetMapping("/{id}")
-	public Documento obterDocumento(@PathVariable long id) {
+	public ResponseEntity<Documento> obterDocumento(@PathVariable long id) {
 		List<Documento> documentos = repositorio.findAll();
-		return selecionador.selecionar(documentos, id);
+		Documento documento = selecionador.selecionar(documentos, id);
+		if (documento == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(documento);
 	}
 
 	@GetMapping("/todos")
@@ -45,16 +49,22 @@ public class DocumentoControle {
 
 	@PutMapping("/atualizar")
 	public void atualizarDocumento(@RequestBody Documento atualizacao) {
-		Documento documento = repositorio.getById(atualizacao.getId());
-		DocumentoAtualizador atualizador = new DocumentoAtualizador();
-		atualizador.atualizar(documento, atualizacao);
-		repositorio.save(documento);
+		if (atualizacao.getId() == null) {
+			return;
+		}
+		repositorio.findById(atualizacao.getId()).ifPresent(documento -> {
+			DocumentoAtualizador atualizador = new DocumentoAtualizador();
+			atualizador.atualizar(documento, atualizacao);
+			repositorio.save(documento);
+		});
 	}
 
 	@DeleteMapping("/excluir")
 	public void excluirDocumento(@RequestBody Documento exclusao) {
-		Documento documento = repositorio.getById(exclusao.getId());
-		repositorio.delete(documento);
+		if (exclusao.getId() == null) {
+			return;
+		}
+		repositorio.findById(exclusao.getId()).ifPresent(repositorio::delete);
 	}
 }
 

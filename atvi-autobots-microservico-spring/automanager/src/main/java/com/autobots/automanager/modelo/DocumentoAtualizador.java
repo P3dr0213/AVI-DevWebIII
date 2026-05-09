@@ -19,10 +19,13 @@ public class DocumentoAtualizador {
 	}
 
 	public void atualizar(List<Documento> documentos, List<Documento> atualizacoes) {
+		if (atualizacoes == null || documentos == null) {
+			return;
+		}
 		for (Documento atualizacao : atualizacoes) {
 			for (Documento documento : documentos) {
 				if (atualizacao.getId() != null) {
-					if (atualizacao.getId() == documento.getId()) {
+					if (atualizacao.getId().equals(documento.getId())) {
 						atualizar(documento, atualizacao);
 					}
 				}

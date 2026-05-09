@@ -2,8 +2,8 @@ package com.autobots.automanager.controles;
 
 import java.util.List;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,9 +27,13 @@ public class EnderecoControle {
 	private EnderecoSelecionador selecionador;
 
 	@GetMapping("/{id}")
-	public Endereco obterEndereco(@PathVariable long id) {
+	public ResponseEntity<Endereco> obterEndereco(@PathVariable long id) {
 		List<Endereco> enderecos = repositorio.findAll();
-		return selecionador.selecionar(enderecos, id);
+		Endereco endereco = selecionador.selecionar(enderecos, id);
+		if (endereco == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(endereco);
 	}
 
 	@GetMapping("/todos")
@@ -45,16 +49,22 @@ public class EnderecoControle {
 
 	@PutMapping("/atualizar")
 	public void atualizarEndereco(@RequestBody Endereco atualizacao) {
-		Endereco endereco = repositorio.getById(atualizacao.getId());
-		EnderecoAtualizador atualizador = new EnderecoAtualizador();
-		atualizador.atualizar(endereco, atualizacao);
-		repositorio.save(endereco);
+		if (atualizacao.getId() == null) {
+			return;
+		}
+		repositorio.findById(atualizacao.getId()).ifPresent(endereco -> {
+			EnderecoAtualizador atualizador = new EnderecoAtualizador();
+			atualizador.atualizar(endereco, atualizacao);
+			repositorio.save(endereco);
+		});
 	}
 
 	@DeleteMapping("/excluir")
 	public void excluirEndereco(@RequestBody Endereco exclusao) {
-		Endereco endereco = repositorio.getById(exclusao.getId());
-		repositorio.delete(endereco);
+		if (exclusao.getId() == null) {
+			return;
+		}
+		repositorio.findById(exclusao.getId()).ifPresent(repositorio::delete);
 	}
 }
 

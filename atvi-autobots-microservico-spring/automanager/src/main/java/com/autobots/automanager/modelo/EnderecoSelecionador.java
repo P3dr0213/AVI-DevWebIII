@@ -13,6 +13,7 @@ public class EnderecoSelecionador {
 		for (Endereco endereco: enderecos) {
 			if (endereco.getId() == id) {
 				selecionado = endereco;
+				break;
 			}
 		}
 		return selecionado;

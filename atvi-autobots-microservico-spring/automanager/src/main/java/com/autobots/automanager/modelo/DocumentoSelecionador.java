@@ -13,6 +13,7 @@ public class DocumentoSelecionador {
 		for (Documento documento: documentos) {
 			if (documento.getId() == id) {
 				selecionado = documento;
+				break;
 			}
 		}
 		return selecionado;

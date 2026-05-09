@@ -13,6 +13,7 @@ public class TelefoneSelecionador {
 		for (Telefone telefone: telefones) {
 			if (telefone.getId() == id) {
 				selecionado = telefone;
+				break;
 			}
 		}
 		return selecionado;
